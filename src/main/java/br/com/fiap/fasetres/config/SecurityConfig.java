@@ -25,11 +25,8 @@ import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 
-import br.com.fiap.fasetres.service.PlainTextPasswordEnconder;
-
-
 @Configuration
-@EnableWebSecurity  
+@EnableWebSecurity
 public class SecurityConfig {
 
     @Value("${jwt.public-key}")
@@ -37,47 +34,46 @@ public class SecurityConfig {
 
     @Value("${jwt.private-key}")
     private RSAPrivateKey privateKey;
-    
 
- @Bean
-@Order(1)
-SecurityFilterChain authChain(HttpSecurity http) throws Exception {
-    http.securityMatcher("/auth/**")
-        .authorizeHttpRequests(a -> a.anyRequest().authenticated())
-        .httpBasic(Customizer.withDefaults())
-        .csrf(c -> c.disable())
-        .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-    return http.build();
-}
+    @Bean
+    @Order(1)
+    SecurityFilterChain authChain(HttpSecurity http) throws Exception {
+        http.securityMatcher("/auth/**")
+                .authorizeHttpRequests(a -> a.anyRequest().authenticated())
+                .httpBasic(Customizer.withDefaults())
+                .csrf(c -> c.disable())
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        return http.build();
+    }
 
-@Bean
-@Order(2)
-SecurityFilterChain apiChain(HttpSecurity http) throws Exception {
-    http.authorizeHttpRequests(a -> a
-            .requestMatchers("/", "/error", "/h2-console/**").permitAll()
-            .requestMatchers("/paciente/**").hasRole("PACIENTE")
-            .requestMatchers("/medico/**").hasRole("MEDICO")
-            .requestMatchers("/enfermeiro/**").hasRole("ENFERMEIRO")
-            .anyRequest().authenticated())
-        .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())))
-        .csrf(c -> c.disable())
-        .headers(h -> h.frameOptions(f -> f.sameOrigin()))
-        .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-    return http.build();
-}
+    @Bean
+    @Order(2)
+    SecurityFilterChain apiChain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(a -> a
+                .requestMatchers("/", "/error", "/h2-console/**").permitAll()
+                .requestMatchers("/paciente/**").hasRole("PACIENTE")
+                .requestMatchers("/medico/**").hasRole("MEDICO")
+                .requestMatchers("/enfermeiro/**").hasRole("ENFERMEIRO")
+                .anyRequest().authenticated())
+                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())))
+                .csrf(c -> c.disable())
+                .headers(h -> h.frameOptions(f -> f.sameOrigin()))
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        return http.build();
+    }
 
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
-    var authorities = new JwtGrantedAuthoritiesConverter();
-    authorities.setAuthoritiesClaimName("roles");
-    authorities.setAuthorityPrefix("");
+        var authorities = new JwtGrantedAuthoritiesConverter();
+        authorities.setAuthoritiesClaimName("roles");
+        authorities.setAuthorityPrefix("");
 
-    var converter = new JwtAuthenticationConverter();
-    converter.setJwtGrantedAuthoritiesConverter(authorities);
-    return converter;
+        var converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(authorities);
+        return converter;
     }
 
-    @Bean 
+    @Bean
     JwtDecoder jwtDecoder() {
         return NimbusJwtDecoder.withPublicKey(publicKey).build();
     }
@@ -89,10 +85,9 @@ SecurityFilterChain apiChain(HttpSecurity http) throws Exception {
         return new NimbusJwtEncoder(jwks);
     }
 
-
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new PlainTextPasswordEnconder(); 
+        return new BCryptPasswordEncoder();
     }
 
 }

@@ -18,11 +18,6 @@ public class HomeController implements ErrorController {
         return "Error page";
     }
     
-    @GetMapping("/login")
-    public String login() {
-        return "Login page";
-    }
-
     @GetMapping ("/paciente")
     public String home() {
         return "Paciente page";
