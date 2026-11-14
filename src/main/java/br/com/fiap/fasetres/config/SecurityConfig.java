@@ -6,9 +6,11 @@ import java.security.interfaces.RSAPublicKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -18,7 +20,6 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.stereotype.Component;
 
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
@@ -27,7 +28,7 @@ import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import br.com.fiap.fasetres.service.PlainTextPasswordEnconder;
 
 
-@Component 
+@Configuration
 @EnableWebSecurity  
 public class SecurityConfig {
 
@@ -38,23 +39,32 @@ public class SecurityConfig {
     private RSAPrivateKey privateKey;
     
 
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/error","/h2-console/**", "/auth/**", "/").permitAll()
-                .requestMatchers("/paciente/**").hasRole("PACIENTE")
-                .requestMatchers("/medico/**").hasRole("MEDICO")
-                .requestMatchers("/enfermeiro/**").hasRole("ENFERMEIRO")
-                .anyRequest().authenticated())
-            .httpBasic(Customizer.withDefaults())
-            .oauth2ResourceServer(config -> config.jwt(Customizer.withDefaults()))
-            .oauth2ResourceServer(config -> config.jwt(jwt ->
-            jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
+ @Bean
+@Order(1)
+SecurityFilterChain authChain(HttpSecurity http) throws Exception {
+    http.securityMatcher("/auth/**")
+        .authorizeHttpRequests(a -> a.anyRequest().authenticated())
+        .httpBasic(Customizer.withDefaults())
+        .csrf(c -> c.disable())
+        .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+    return http.build();
+}
 
-        http.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
-        http.csrf(csrf -> csrf.disable());
-        return http.build();
-    }
+@Bean
+@Order(2)
+SecurityFilterChain apiChain(HttpSecurity http) throws Exception {
+    http.authorizeHttpRequests(a -> a
+            .requestMatchers("/", "/error", "/h2-console/**").permitAll()
+            .requestMatchers("/paciente/**").hasRole("PACIENTE")
+            .requestMatchers("/medico/**").hasRole("MEDICO")
+            .requestMatchers("/enfermeiro/**").hasRole("ENFERMEIRO")
+            .anyRequest().authenticated())
+        .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())))
+        .csrf(c -> c.disable())
+        .headers(h -> h.frameOptions(f -> f.sameOrigin()))
+        .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+    return http.build();
+}
 
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {

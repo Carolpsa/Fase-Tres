@@ -21,7 +21,7 @@ public class JwtService  {
     public String generateToken(Authentication authentication) {
         
         Instant now = Instant.now();
-        long expiry = 36000L;
+        long expiry = 3600L;
         List<String> roles = authentication.getAuthorities().stream()
             .map(GrantedAuthority::getAuthority)
             .toList();
