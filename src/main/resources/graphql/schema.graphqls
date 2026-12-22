@@ -23,13 +23,13 @@ input EditarConsultaInput {
     observacao: String
 }
 
-type extend Query {
+type Query {
     consultaPorId(id: ID!): Consulta
     consultasPorPaciente(pacienteId: ID!, apenasFuturas: Boolean! = false): [Consulta!]!
     minhasConsultas(apenasFuturas: Boolean! = false): [Consulta!]!
 }
 
-type extend Mutation {
+type Mutation {
     registrarConsulta(input: NovaConsultaInput!): Consulta!
     editarConsulta(id: ID!, input: EditarConsultaInput!): Consulta!
 }
