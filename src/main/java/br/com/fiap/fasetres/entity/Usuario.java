@@ -2,7 +2,7 @@ package br.com.fiap.fasetres.entity;
 
 import java.util.Set;
 
-import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -24,14 +24,14 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY) 
     private Long id;
 
+    
+    @Column(unique = true, nullable = false)
     private String nome;
+    
     private String senha;
     private boolean ativo;
 
-    @ManyToMany(
-        cascade = CascadeType.ALL,
-        fetch = FetchType.EAGER
-    )
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
         name = "tb_usuario_role",
         joinColumns = @JoinColumn(name = "usuario_id"),

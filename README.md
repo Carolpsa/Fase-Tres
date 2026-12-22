@@ -95,8 +95,8 @@ Criados automaticamente pelo arquivo `data.sql`:
 | Id | Usuário | Perfil | Senha |
 |---|---|---|---|
 | 1 | `Dr. João Silva` | MEDICO | `senha123` |
-| 2 | `Enf. Maria Santos` | ENFERMEIRO | `PREENCHER` |
-| 3 | `Pac. Carlos Oliveira` | PACIENTE | `PREENCHER` |
+| 2 | `Enf. Maria Santos` | ENFERMEIRO | `senha456` |
+| 3 | `Pac. Carlos Oliveira` | PACIENTE | `senha789` |
 
 O banco fica em memória: os dados voltam ao estado inicial a cada reinício.
 
