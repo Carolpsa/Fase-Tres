@@ -1,0 +1,30 @@
+type Usuario {
+    id: ID!
+    nome: String!
+
+}
+
+
+type Consulta {
+    id: ID!
+    data: String!
+    paciente: Usuario!
+    observacao: String!
+
+}
+
+input ConsultaInput {
+    pacienteId: Usuario!
+    
+}
+
+extend type Query{
+    listAvaibleConsultas: [Consulta!]!
+    getConsultaById(id: ID!): Consulta
+
+}
+
+
+extend type Mutation{
+    createConsulta(consulta: ConsultaInput!): addConsultaResponse
+}
